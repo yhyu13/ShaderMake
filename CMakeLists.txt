@@ -31,7 +31,8 @@ cmake_dependent_option(SHADERMAKE_FIND_DXC "Download DXC from GitHub and populat
 
 option(SHADERMAKE_FIND_DXC_VK "Find DXC in Vulkan SDK and populate 'SHADERMAKE_DXC_VK_PATH' variable" ON)
 option(SHADERMAKE_FIND_SLANG "Download Slang from GitHub and populate 'SHADERMAKE_SLANG_PATH' variable" OFF)
-option(SHADERMAKE_FIND_COMPILERS "Master switch" ${IS_SUBMODULE})
+#option(SHADERMAKE_FIND_COMPILERS "Master switch" ${IS_SUBMODULE})
+option(SHADERMAKE_FIND_COMPILERS "Master switch" OFF) # YuHang : no such for compiler now
 option(SHADERMAKE_TOOL "Use ShaderMake as an external tool and hide the executable from the parent project IDE" OFF)
 
 set(SHADERMAKE_DXC_VERSION "v1.8.2505" CACHE STRING "DXC to download from 'GitHub/DirectXShaderCompiler' releases")
@@ -59,6 +60,33 @@ if((CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64") OR(CMAKE_SYSTEM_PROCESSOR MATCHES 
     set(WINDOWS_ARCH "arm64")
 else()
     set(WINDOWS_ARCH "x64")
+endif()
+
+# YuHang : set SHADERMAKE_DXC_PATH before include as submodule
+if (${IS_SUBMODULE})
+    if(NOT SHADERMAKE_DXC_PATH)
+        # fatal
+        message(FATAL_ERROR "ShaderMake: failed to find DXC!")
+    else()
+        # check exists
+        if(NOT EXISTS ${SHADERMAKE_DXC_PATH})
+            message(FATAL_ERROR "ShaderMake: failed to find DXC!")
+        endif()
+    endif()
+endif()
+
+if (NOT SHADERMAKE_DXC_PATH)
+    set(SHADERMAKE_DXC_PATH "/home/hangyu5/Documents/Gitrepo-My/DirectXShaderCompiler/build_release/bin/dxc" CACHE INTERNAL "")
+    # check exists, if not throw error
+    if(NOT EXISTS ${SHADERMAKE_DXC_PATH})
+        message(FATAL_ERROR "ShaderMake: failed to find DXC!")
+    endif()
+    message(STATUS "ShaderMake: found DXC ${SHADERMAKE_DXC_PATH}")
+endif()
+
+# Soft-fallback to a valid path
+if(NOT SHADERMAKE_DXC_VK_PATH AND SHADERMAKE_DXC_PATH)
+    set(SHADERMAKE_DXC_VK_PATH ${SHADERMAKE_DXC_PATH} CACHE INTERNAL "")
 endif()
 
 # Find compilers
